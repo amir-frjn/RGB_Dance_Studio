@@ -1,0 +1,26 @@
+window.RGB_DANCE_CONFIG = Object.freeze({
+  deviceName: "RGB Dance Controller",
+  ledCount: 8,
+  maxLedCount: 128,
+  api: Object.freeze({
+    sequence: "/api/sequence",
+    pause: "/api/pause",
+    resume: "/api/resume",
+    stop: "/api/stop",
+    status: "/api/status",
+    config: "/api/config",
+    network: "/api/network",
+    apConfig: "/api/network/ap-config",
+    connect: "/api/network/connect",
+    disableAp: "/api/network/disable-ap",
+    apMode: "/api/network/ap-mode",
+  }),
+  limits: Object.freeze({
+    maxTrackSteps: 32,
+    maxSharedFrames: 32,
+    maxTotalSteps: 2048,
+    minStepMs: 50,
+    maxStepMs: 60000,
+    maxNameLength: 24,
+  }),
+});

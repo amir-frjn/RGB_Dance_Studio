@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0b1020" />
+    <title>RGB Dance Studio</title>
+    <script src="/config.js"></script>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">RGB</div>
+          <div>
+            <strong>RGB Dance Studio</strong><small>ESP32-S3 · GPIO1</small>
+          </div>
+        </div>
+        <div class="nav-label">WORKSPACE</div>
+        <button class="nav-item active" data-page="studio">
+          <span class="nav-icon">▦</span
+          ><span
+            ><b>LED Studio</b><small>Design and upload animations</small></span
+          >
+        </button>
+        <button class="nav-item" data-page="network">
+          <span class="nav-icon">⌁</span
+          ><span
+            ><b>Network</b><small>Access point and Wi-Fi client</small></span
+          >
+        </button>
+        <div class="sidebar-foot">
+          <strong>Controller</strong>
+          <p>
+            Addressable RGB strip<br />GPIO1 · WS2812 / NeoPixel<br /><span
+              id="sidebar-led-count"
+              >8 LEDs configured</span
+            >
+          </p>
+        </div>
+      </aside>
+      <main class="main">
+        <div class="topbar">
+          <div class="page-title">
+            <h1 id="page-heading">LED Studio</h1>
+            <p id="page-subtitle">
+              Build synchronized frames or independent timelines for every LED.
+            </p>
+          </div>
+          <div class="connection">
+            <span class="dot" id="connection-dot"></span
+            ><span id="connection-text">Checking ESP32…</span>
+          </div>
+        </div>
+        <div class="workspace">
+          <section class="page active" id="studio-page">
+            <div class="grid-main">
+              <div class="stack">
+                <section class="card">
+                  <div class="card-head">
+                    <div>
+                      <div class="eyebrow">Live preview</div>
+                      <h2 id="preview-title">8-pixel strip</h2>
+                    </div>
+                    <span class="tiny" id="preview-state">Ready</span>
+                  </div>
+                  <div class="card-body">
+                    <div class="preview">
+                      <div class="pixels" id="preview-pixels"></div>
+                      <div class="preview-foot">
+                        <span>LED 01 is closest to DIN</span
+                        ><span id="preview-time">0.00 s</span>
+                      </div>
+                    </div>
+                    <div class="transport">
+                      <button class="btn" id="btn-preview">
+                        ▶ Preview locally</button
+                      ><button class="btn primary" id="btn-upload">
+                        ↑ Upload to ESP32</button
+                      ><button class="btn" id="btn-board-pause" disabled>
+                        Ⅱ Pause board</button
+                      ><button class="btn danger" id="btn-board-stop" disabled>
+                        ■ Stop board
+                      </button>
+                    </div>
+                  </div>
+                </section>
+                <section class="card">
+                  <div class="card-head">
+                    <div>
+                      <div class="eyebrow">Program setup</div>
+                      <h2>Program and strip configuration</h2>
+                    </div>
+                    <span class="tiny" id="program-summary">8 LEDs</span>
+                  </div>
+                  <div class="card-body">
+                    <div class="program-row">
+                      <div class="field">
+                        <label for="program-name">Program name</label
+                        ><input
+                          id="program-name"
+                          type="text"
+                          maxlength="24"
+                          value="RGB Dance"
+                        />
+                      </div>
+                      <div class="btn-row">
+                        <button class="btn" id="btn-new">New</button
+                        ><button class="btn" id="btn-save">Save</button
+                        ><button class="btn" id="btn-export">
+                          Export JSON
+                        </button>
+                      </div>
+                    </div>
+                    <div class="count-row">
+                      <div class="field">
+                        <label for="led-count-input"
+                          >Number of LEDs (1–128)</label
+                        ><input
+                          id="led-count-input"
+                          type="number"
+                          min="1"
+                          max="128"
+                          value="8"
+                        />
+                      </div>
+                      <button class="btn primary" id="btn-apply-led-count">
+                        Apply count
+                      </button>
+                      <p class="hint">
+                        Changing the strip length updates the ESP32
+                        configuration and resizes both programming modes.
+                        Existing LED data is preserved where possible.
+                      </p>
+                    </div>
+                    <label class="fade-option"
+                      ><input id="fade-toggle" type="checkbox" checked />
+                      Smoothly fade during the final 45% of each step or
+                      frame</label
+                    >
+                  </div>
+                </section>
+                <section class="card">
+                  <div class="card-head">
+                    <div>
+                      <div class="eyebrow">Choose a programming model</div>
+                      <h2>How should the LEDs run?</h2>
+                    </div>
+                    <span class="tiny" id="mode-label"
+                      >Independent timelines</span
+                    >
+                  </div>
+                  <div class="card-body">
+                    <div class="mode-switch">
+                      <button class="mode-card active" data-mode="independent">
+                        <span class="mode-number">MODE 01</span
+                        ><strong>Independent LED timelines</strong
+                        ><span
+                          >Every LED has its own steps, colors, durations and
+                          repeat cycle. Timelines do not need matching
+                          boundaries.</span
+                        ></button
+                      ><button class="mode-card" data-mode="shared">
+                        <span class="mode-number">MODE 02</span
+                        ><strong>Synchronized frames</strong
+                        ><span
+                          >Each frame sets the color of every LED. All LEDs
+                          advance together using one shared duration.</span
+                        >
+                      </button>
+                    </div>
+                    <p class="hint" id="mode-explanation">
+                      Independent mode: choose an LED below, then build only
+                      that LED's timeline. The other tracks remain unchanged.
+                    </p>
+                  </div>
+                </section>
+                <section class="card" id="independent-editor">
+                  <div class="card-head">
+                    <div>
+                      <div class="eyebrow">Independent mode</div>
+                      <h2>LED timelines</h2>
+                    </div>
+                    <span class="tiny" id="track-count-label"
+                      >8 separate tracks</span
+                    >
+                  </div>
+                  <div class="card-body">
+                    <div class="track-list" id="track-list"></div>
+                    <p class="hint">
+                      Select a track to edit it. Each track loops on its own
+                      cycle, while all tracks start together when uploaded.
+                    </p>
+                    <div class="track-editor" style="margin-top: 13px">
+                      <div class="editor-toolbar">
+                        <strong id="track-editor-title"
+                          >LED 01 · Timeline</strong
+                        >
+                        <div class="btn-row">
+                          <button class="btn primary" id="btn-add-step">
+                            ＋ Add step</button
+                          ><button class="btn" id="btn-duplicate-step">
+                            Duplicate
+                          </button>
+                        </div>
+                      </div>
+                      <div class="step-list" id="step-list"></div>
+                      <p class="hint" id="track-total">Cycle length: 700 ms</p>
+                    </div>
+                  </div>
+                </section>
+                <section class="card hidden" id="shared-editor">
+                  <div class="card-head">
+                    <div>
+                      <div class="eyebrow">Synchronized mode</div>
+                      <h2>Shared animation frames</h2>
+                    </div>
+                    <span class="tiny" id="frame-count-label">1 frame</span>
+                  </div>
+                  <div class="card-body">
+                    <div class="btn-row" style="margin-bottom: 11px">
+                      <button class="btn primary" id="btn-add-frame">
+                        ＋ Add frame</button
+                      ><button class="btn" id="btn-duplicate-frame">
+                        Duplicate selected
+                      </button>
+                    </div>
+                    <div class="frame-list" id="frame-list"></div>
+                    <p class="hint">
+                      Each frame contains one color for every configured LED and
+                      one duration shared by the whole strip. Select any LED
+                      color tile to edit that color.
+                    </p>
+                  </div>
+                </section>
+              </div>
+              <div class="stack">
+                <section class="card">
+                  <div class="card-head">
+                    <div>
+                      <div class="eyebrow">Color designer</div>
+                      <h2>Custom color selector</h2>
+                    </div>
+                    <span class="tiny" id="selected-target"
+                      >LED 01 · Step 01</span
+                    >
+                  </div>
+                  <div class="card-body">
+                    <div class="color-panel">
+                      <div class="color-header">
+                        <div>
+                          <strong>Selected color</strong
+                          ><small
+                            >Hue, saturation, brightness, RGB and HEX</small
+                          >
+                        </div>
+                        <div class="color-chip" id="color-chip"></div>
+                      </div>
+                      <div class="picker-layout">
+                        <div>
+                          <div class="sv-plane" id="sv-plane">
+                            <div class="sv-cursor" id="sv-cursor"></div>
+                          </div>
+                          <input
+                            class="hue"
+                            id="hue-control"
+                            type="range"
+                            min="0"
+                            max="360"
+                            value="180"
+                            aria-label="Hue"
+                          />
+                        </div>
+                        <div>
+                          <div class="field">
+                            <label for="color-hex">HEX</label
+                            ><input
+                              id="color-hex"
+                              type="text"
+                              value="#000000"
+                              maxlength="7"
+                            />
+                          </div>
+                          <div class="rgb-fields">
+                            <div class="field">
+                              <label for="color-r">R</label
+                              ><input
+                                id="color-r"
+                                type="number"
+                                min="0"
+                                max="255"
+                                value="0"
+                              />
+                            </div>
+                            <div class="field">
+                              <label for="color-g">G</label
+                              ><input
+                                id="color-g"
+                                type="number"
+                                min="0"
+                                max="255"
+                                value="0"
+                              />
+                            </div>
+                            <div class="field">
+                              <label for="color-b">B</label
+                              ><input
+                                id="color-b"
+                                type="number"
+                                min="0"
+                                max="255"
+                                value="0"
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="btn-row" style="margin-top: 10px">
+                        <button class="btn primary" id="btn-save-color">
+                          ＋ Save to palette
+                        </button>
+                      </div>
+                    </div>
+                    <div style="margin-top: 16px">
+                      <div class="editor-toolbar">
+                        <strong>My color palette</strong
+                        ><span class="tiny" id="palette-count">0 saved</span>
+                      </div>
+                      <div class="palette" id="color-palette"></div>
+                      <p class="hint">
+                        Saved colors are available in both programming modes and
+                        remain in this browser.
+                      </p>
+                    </div>
+                  </div>
+                </section>
+                <section class="card">
+                  <div class="card-head">
+                    <div>
+                      <div class="eyebrow">Local library</div>
+                      <h2>Saved programs</h2>
+                    </div>
+                    <span class="tiny" id="library-count">0 saved</span>
+                  </div>
+                  <div class="card-body">
+                    <div class="library-list" id="library-list"></div>
+                  </div>
+                </section>
+              </div>
+            </div>
+          </section>
+          <section class="page" id="network-page">
+            <div class="network-grid">
+              <div class="stack">
+                <section class="card">
+                  <div class="card-head">
+                    <div>
+                      <div class="eyebrow">Network overview</div>
+                      <h2>Connection status</h2>
+                    </div>
+                    <button class="btn" id="btn-refresh-network">
+                      ↻ Refresh
+                    </button>
+                  </div>
+                  <div class="card-body">
+                    <div class="status-box">
+                      <div class="status-line">
+                        <span>Current mode</span
+                        ><strong id="net-mode">Loading…</strong>
+                      </div>
+                      <div class="status-line">
+                        <span>Setup access point</span
+                        ><strong id="net-ap-state">—</strong>
+                      </div>
+                      <div class="status-line">
+                        <span>Setup AP address</span
+                        ><strong id="net-ap-ip">—</strong>
+                      </div>
+                      <div class="status-line">
+                        <span>Router connection</span
+                        ><strong id="net-sta-state">—</strong>
+                      </div>
+                      <div class="status-line">
+                        <span>Router IP</span><strong id="net-sta-ip">—</strong>
+                      </div>
+                    </div>
+                    <p class="status-note" id="net-message">
+                      The controller starts in setup AP mode after every
+                      restart.
+                    </p>
+                  </div>
+                </section>
+                <section class="card">
+                  <div class="card-head">
+                    <div>
+                      <div class="eyebrow">Access point</div>
+                      <h2>Setup Wi-Fi network</h2>
+                    </div>
+                    <span class="tiny" id="ap-state-badge">Default mode</span>
+                  </div>
+                  <div class="card-body network-section">
+                    <p class="hint" style="margin: 0">
+                      The setup AP lets you reach the controller directly. Keep
+                      it enabled while connecting to your router so you can
+                      recover if the connection fails.
+                    </p>
+                    <div class="field">
+                      <label for="ap-ssid">Access point SSID</label
+                      ><input
+                        id="ap-ssid"
+                        type="text"
+                        maxlength="32"
+                        placeholder="RGB-Dance-Setup"
+                      />
+                    </div>
+                    <div class="field">
+                      <label for="ap-password"
+                        >New AP password (leave blank to keep current)</label
+                      ><input
+                        id="ap-password"
+                        type="password"
+                        maxlength="63"
+                        placeholder="At least 8 characters"
+                      />
+                    </div>
+                    <div class="network-actions">
+                      <button class="btn primary" id="btn-save-ap">
+                        Save AP settings</button
+                      ><button class="btn" id="btn-ap-only">Use AP only</button>
+                    </div>
+                    <p class="tiny">
+                      Default address: http://setup.io or http://192.168.4.1
+                      while the setup AP is enabled.
+                    </p>
+                  </div>
+                </section>
+              </div>
+              <div class="stack">
+                <section class="card">
+                  <div class="card-head">
+                    <div>
+                      <div class="eyebrow">Wi-Fi client</div>
+                      <h2>Connect to your router</h2>
+                    </div>
+                    <span class="tiny">2.4 GHz Wi-Fi</span>
+                  </div>
+                  <div class="card-body network-section">
+                    <p class="hint" style="margin: 0">
+                      Enter your router credentials. The ESP32 will connect as a
+                      client while keeping its setup AP online.
+                    </p>
+                    <div class="field">
+                      <label for="sta-ssid">Router SSID</label
+                      ><input
+                        id="sta-ssid"
+                        type="text"
+                        maxlength="32"
+                        placeholder="Your Wi-Fi network"
+                      />
+                    </div>
+                    <div class="field">
+                      <label for="sta-password">Router password</label
+                      ><input
+                        id="sta-password"
+                        type="password"
+                        maxlength="63"
+                        placeholder="Wi-Fi password"
+                      />
+                    </div>
+                    <div class="network-actions">
+                      <button class="btn primary" id="btn-connect-router">
+                        Connect as client</button
+                      ><button class="btn danger" id="btn-disable-ap" disabled>
+                        Disable setup AP
+                      </button>
+                    </div>
+                    <div class="notice">
+                      After a successful connection, use the router IP shown
+                      above to open the controller. Only disable the setup AP
+                      after confirming that the router connection works.
+                    </div>
+                  </div>
+                </section>
+                <section class="card">
+                  <div class="card-head">
+                    <div>
+                      <div class="eyebrow">Recovery behavior</div>
+                      <h2>Keep access to the controller</h2>
+                    </div>
+                  </div>
+                  <div class="card-body">
+                    <p class="hint" style="margin: 0">
+                      If the router connection fails or disconnects while the
+                      setup AP is disabled, the firmware restores the setup AP.
+                      It retries the saved router connection in the background
+                      while keeping the setup AP available.
+                    </p>
+                    <p class="hint">
+                      Selecting <b>Use AP only</b> stops client reconnection and
+                      returns the device to its default setup network.
+                    </p>
+                  </div>
+                </section>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+    <div class="toast" id="toast"></div>
+    <script src="/script.js" defer></script>
+  </body>
+</html>
