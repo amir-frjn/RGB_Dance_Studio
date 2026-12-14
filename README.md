@@ -58,3 +58,8 @@ sketch/
 ## Notes
 
 The ESP32 stores the configured LED count and network credentials in `/settings.json`. Credentials are stored in plain text in LittleFS; use a trusted network and avoid storing credentials you consider highly sensitive. Do not change `LittleFS.begin(false)` to auto-format mode: formatting on mount failure could erase the uploaded frontend and saved settings.
+
+## AI
+
+- AI was used to generate the entire frontend, including index.html, style.css, script.js, and config.js. In other words, the webpage was vibe-coded.
+- AI was also used to generate the README file, add comments inside the sketch files, and split the Arduino sketch code into several modules.
