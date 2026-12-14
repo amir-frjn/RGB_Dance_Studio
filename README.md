@@ -44,7 +44,7 @@ sketch/
 - Use a suitably rated external regulated 5 V supply for the strip; do not power a long strip from the ESP32 3V3 output.
 - A 3.3 V-to-5 V logic buffer (for example 74AHCT125 / 74HCT245) is recommended. A 330 Ω series resistor on the data line is commonly used.
 - The firmware uses `NEO_GRB + NEO_KHZ800`; adjust the pixel type if your strip requires a different color order or protocol.
-
+![Logo](./schematic.svg)
 ## Preserved behavior
 
 - Independent timeline mode: each LED has its own steps, durations, and cycle.
